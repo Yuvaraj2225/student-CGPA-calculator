@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A modern and responsive Student CGPA Calculator dashboard app with interactive progress tracking, local storage, and dark mode.">
+  <title>Aura CGPA - Modern Student CGPA Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Dynamic Glow Backgrounds -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- Main App Shell -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <a href="#" class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+          </svg>
+        </div>
+        <span class="brand-logo-text">Aura CGPA</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li class="nav-item active" data-target="dashboard">
+          <button id="nav-dashboard-btn">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="9" rx="1"/>
+              <rect x="14" y="3" width="7" height="5" rx="1"/>
+              <rect x="14" y="12" width="7" height="9" rx="1"/>
+              <rect x="3" y="16" width="7" height="5" rx="1"/>
+            </svg>
+            Dashboard
+          </button>
+        </li>
+        <li class="nav-item" data-target="semesters">
+          <button id="nav-semesters-btn">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Semesters
+          </button>
+        </li>
+        <li class="nav-item" data-target="settings">
+          <button id="nav-settings-btn">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            Settings
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle-wrapper">
+          <span class="theme-label" id="theme-label-el">
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            Theme
+          </span>
+          <label class="theme-switch" for="theme-checkbox">
+            <input type="checkbox" id="theme-checkbox">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navigation / Header -->
+      <header class="top-bar">
+        <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle Navigation Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+        </button>
+
+        <div class="page-title">
+          <h1 id="view-title">Dashboard</h1>
+          <p id="view-subtitle">Welcome back! Here is your academic performance overview.</p>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-secondary btn-sm" id="quick-export-btn">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export
+          </button>
+          <button class="btn btn-primary btn-sm" id="quick-add-sem-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Semester
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW: Dashboard -->
+      <section class="view-section active" id="view-dashboard">
+        <!-- Metrics Cards Grid -->
+        <div class="metrics-grid">
+          <!-- Cumulative CGPA Card -->
+          <div class="card metric-card">
+            <div class="metric-info">
+              <span class="metric-label">Cumulative CGPA</span>
+              <span class="metric-value" id="dashboard-cgpa">0.00</span>
+            </div>
+            <div class="metric-icon-wrapper primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Total Credits Card -->
+          <div class="card metric-card">
+            <div class="metric-info">
+              <span class="metric-label">Total Credits Earned</span>
+              <span class="metric-value" id="dashboard-credits">0</span>
+            </div>
+            <div class="metric-icon-wrapper secondary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Total Semesters Card -->
+          <div class="card metric-card">
+            <div class="metric-info">
+              <span class="metric-label">Semesters Completed</span>
+              <span class="metric-value" id="dashboard-semesters">0</span>
+            </div>
+            <div class="metric-icon-wrapper success">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Completed Courses Card -->
+          <div class="card metric-card">
+            <div class="metric-info">
+              <span class="metric-label">Total Courses</span>
+              <span class="metric-value" id="dashboard-courses">0</span>
+            </div>
+            <div class="metric-icon-wrapper warning">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section Grid -->
+        <div class="charts-grid">
+          <!-- GPA Trend Chart -->
+          <div class="card">
+            <div class="chart-header">
+              <h3>GPA Trend over Semesters</h3>
+              <span class="semester-gpa-badge success" id="chart-trend-badge">No Data</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="gpaTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Target Progress Tracker & Grade Distribution -->
+          <div class="card">
+            <div class="chart-header">
+              <h3>Target CGPA Tracker</h3>
+            </div>
+            <div class="target-tracker">
+              <div class="radial-progress">
+                <svg>
+                  <defs>
+                    <linearGradient id="radial-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--primary)"/>
+                      <stop offset="100%" stop-color="var(--secondary)"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Track -->
+                  <circle class="bg-ring" cx="75" cy="75" r="70"/>
+                  <!-- Progress -->
+                  <circle class="progress-ring" id="target-progress-circle" cx="75" cy="75" r="70"/>
+                </svg>
+                <div class="radial-percentage">
+                  <span class="radial-val" id="target-percentage-val">0%</span>
+                  <span class="radial-label">of Target</span>
+                </div>
+              </div>
+
+              <div class="target-inputs">
+                <div class="input-group">
+                  <label for="input-target-gpa">Target CGPA</label>
+                  <input type="number" step="0.01" min="0" max="10" class="input-control" id="input-target-gpa" value="3.50">
+                </div>
+                <div class="input-group">
+                  <label>Current Status</label>
+                  <span id="target-status-text" style="font-weight: 700; font-size: 0.9rem;">Ahead / On track</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Charts / Grade Distribution -->
+        <div class="charts-grid" style="grid-template-columns: 1.2fr 1.8fr;">
+          <div class="card">
+            <div class="chart-header">
+              <h3>Grade Distribution</h3>
+            </div>
+            <div class="chart-container">
+              <canvas id="gradeDistChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Quick Action Tips -->
+          <div class="card" style="display: flex; flex-direction: column; justify-content: center; gap: 1.25rem;">
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="background: var(--primary-light); color: var(--primary); padding: 0.75rem; border-radius: var(--radius-md);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+              </div>
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.25rem;">How calculations work?</h4>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                  Overall CGPA is a credit-weighted average. The grade points of each course are multiplied by their respective credits. The sum of these values is divided by the total sum of credits across all semesters.
+                </p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="background: var(--success-light); color: var(--success); padding: 0.75rem; border-radius: var(--radius-md);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.25rem;">Local Data Security</h4>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                  All your data is stored securely in your browser's local storage database. Nothing is transmitted to any cloud servers. You can export or clear your data anytime.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Semesters View -->
+      <section class="view-section" id="view-semesters">
+        <div class="semester-container">
+          <div class="semester-list-header">
+            <h2>Manage Semesters</h2>
+            <button class="btn btn-primary" id="btn-add-semester">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              New Semester
+            </button>
+          </div>
+
+          <!-- Empty State (Shows when no semesters added) -->
+          <div class="card empty-state" id="semester-empty-state">
+            <div class="empty-state-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <h3 class="empty-state-title">No semesters found</h3>
+            <p class="empty-state-desc">Get started by creating your first semester. Then add subjects, credits, and grade letters.</p>
+            <button class="btn btn-primary" id="btn-create-first-sem">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Create Semester 1
+            </button>
+          </div>
+
+          <!-- Semester Accordion Grid -->
+          <div class="semester-grid" id="semesters-list-container">
+            <!-- Semesters injected dynamically by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Settings View -->
+      <section class="view-section" id="view-settings">
+        <div class="settings-grid">
+          <!-- Grading Scale Card -->
+          <div class="card settings-card">
+            <h3>Grading Scale System</h3>
+            <p class="description">Select the scale structure used at your academic institution. This determines the points assigned to each letter grade.</p>
+            
+            <div class="scale-selector-container">
+              <div class="scale-card active" data-scale="4.0" id="scale-card-4">
+                <input type="radio" name="scale-selection" id="radio-scale-4" checked>
+                <div class="scale-info">
+                  <span class="scale-name">4.0 Scale</span>
+                  <span class="scale-description">Typical US standard (A = 4.0, B = 3.0, C = 2.0, D = 1.0, F = 0.0)</span>
+                </div>
+              </div>
+
+              <div class="scale-card" data-scale="10.0" id="scale-card-10">
+                <input type="radio" name="scale-selection" id="radio-scale-10">
+                <div class="scale-info">
+                  <span class="scale-name">10.0 Scale</span>
+                  <span class="scale-description">Typical Indian standard (O = 10.0, A+ = 9.0, A = 8.0, B+ = 7.0, B = 6.0)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Target CGPA Setting -->
+            <div class="input-group" style="margin-top: 2rem;">
+              <label for="settings-target-gpa">Global Target CGPA</label>
+              <input type="number" step="0.01" min="0" max="10" class="input-control" id="settings-target-gpa" value="3.50">
+            </div>
+          </div>
+
+          <!-- Scale Point Settings Edit -->
+          <div class="card settings-card">
+            <h3>Grade Letter Points Mapping</h3>
+            <p class="description">Review points value mapped to letter grades. Select/change grading scales to reset values.</p>
+            
+            <div class="grade-table-wrapper">
+              <table class="grade-table">
+                <thead>
+                  <tr>
+                    <th>Grade Letter</th>
+                    <th>Points Mapped</th>
+                  </tr>
+                </thead>
+                <tbody id="grade-points-settings-body">
+                  <!-- Dynamically populated points layout -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="custom-grade-actions">
+              <span id="settings-status-indicator" style="color: var(--success); font-size: 0.85rem; font-weight:600; align-self: center; display:none;">Saved!</span>
+            </div>
+          </div>
+
+          <!-- Backup / Data Actions -->
+          <div class="card settings-card" style="grid-column: 1 / -1;">
+            <h3>Data Management</h3>
+            <p class="description">Backup your CGPA tracker logs by exporting JSON, or clear all data local to start over.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+              <div class="action-box" id="data-export-box">
+                <div class="action-box-icon">📤</div>
+                <div class="action-box-title">Export Academic Data</div>
+                <div class="action-box-desc">Download a backup file containing all semesters and grades configuration.</div>
+              </div>
+
+              <div class="action-box" id="data-import-box">
+                <div class="action-box-icon">📥</div>
+                <div class="action-box-title">Import Academic Data</div>
+                <div class="action-box-desc">Load dynamic academic configurations from a previously exported json file.</div>
+              </div>
+
+              <div class="action-box" id="data-reset-box" style="border-color: rgba(239, 68, 68, 0.3); hover-background: var(--danger-light);">
+                <div class="action-box-icon" style="color: var(--danger);">🗑️</div>
+                <div class="action-box-title" style="color: var(--danger);">Reset Data Database</div>
+                <div class="action-box-desc">Irreversibly delete all semesters, grades, logs, and settings from browser.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Add Semester Modal -->
+  <div class="modal-overlay" id="add-semester-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Add New Semester</h3>
+        <button class="modal-close-btn" id="close-add-sem-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="new-sem-name">Semester Name / Identifier</label>
+          <input type="text" class="input-control" id="new-sem-name" placeholder="e.g. Semester 1, Fall 2026">
+          <span class="input-feedback" id="new-sem-name-error">Please enter a valid semester name.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-add-sem">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-add-sem">Create Semester</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Data Modal -->
+  <div class="modal-overlay" id="import-data-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Import JSON backup</h3>
+        <button class="modal-close-btn" id="close-import-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Paste the contents of your exported file below to restore your CGPA data.</p>
+        <div class="input-group">
+          <label for="import-text-area">JSON Payload</label>
+          <textarea class="input-control" id="import-text-area" rows="8" placeholder="Paste export json string here..." style="font-family: monospace; font-size: 0.8rem; resize: vertical;"></textarea>
+          <span class="input-feedback" id="import-error-feedback">Invalid JSON data format. Please make sure the structure is correct.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-import">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-import">Load Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Data Modal -->
+  <div class="modal-overlay" id="export-data-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Export Academic JSON</h3>
+        <button class="modal-close-btn" id="close-export-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">Copy this data string and save it safely. You can paste it back to restore details.</p>
+        <div class="input-group">
+          <label for="export-text-area">Export Payload</label>
+          <textarea class="input-control" id="export-text-area" rows="8" readonly style="font-family: monospace; font-size: 0.8rem; resize: vertical; background: var(--bg-secondary); cursor: text;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-close-export">Close</button>
+        <button class="btn btn-primary" id="btn-copy-export">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-overlay" id="reset-confirm-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Reset Dashboard?</h3>
+        <button class="modal-close-btn" id="close-reset-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; color: var(--text-primary); font-weight: 600;">Are you sure you want to clear your data?</p>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">This will delete all semesters, courses, customized grading configurations, and targets. This action is irreversible.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-reset">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-reset">Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toast-container">
+    <!-- Success/Error dynamic cards injected here -->
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
